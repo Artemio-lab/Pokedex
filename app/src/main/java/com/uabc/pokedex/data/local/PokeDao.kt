@@ -7,7 +7,6 @@ import androidx.room.Query
 
 @Dao
 interface PokeDao {
-
     @Query("SELECT * FROM catalogo ORDER BY id")
     suspend fun obtenerCatalogo(): List<PokemonResumenEntity>
 

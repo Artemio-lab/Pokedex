@@ -25,13 +25,11 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
 
 object PokeRepositorio {
-
     private val servicio = PokeCliente.servicio
     private var catalogoCache: List<PokemonResumen>? = null
     private val detalleCache = mutableMapOf<String, PokemonDetalle>()
     private val tipoCache = mutableMapOf<String, TipoDetalleDto>()
 
-    // Caché persistente (Room). Se conecta desde MainActivity con inicializar().
     private var dao: PokeDao? = null
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -44,14 +42,9 @@ object PokeRepositorio {
         "flying", "psychic", "bug", "rock", "ghost", "dragon", "dark", "steel", "fairy"
     )
 
-    // Sprite frontal predeterminado; la URL sigue el mismo patrón que entrega la API.
     private fun urlSprite(id: Int) =
         "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/$id.png"
 
-    /**
-     * Primero memoria, luego Room y al final la red. Si no hay conexión
-     * se usa lo que ya se haya guardado.
-     */
     suspend fun obtenerCatalogo(): List<PokemonResumen> {
         catalogoCache?.let { return it }
 
@@ -92,7 +85,6 @@ object PokeRepositorio {
             .sortedBy { it.id }
     }
 
-    /** Nombre del Pokémon anterior (delta = -1) o siguiente (+1) dentro del catálogo. */
     suspend fun nombreVecino(id: Int, delta: Int): String? {
         val objetivo = id + delta
         if (objetivo !in Generacion.PRIMER_ID..Generacion.ULTIMO_ID) return null
@@ -103,15 +95,9 @@ object PokeRepositorio {
         } catch (e: Exception) {
             emptyList()
         }
-        // Si el catálogo no está disponible, la API también acepta el número.
         return catalogo.firstOrNull { it.id == objetivo }?.nombre ?: objetivo.toString()
     }
 
-    /**
-     * Pide los 18 tipos en paralelo (18 peticiones en vez de 100) y arma
-     * id -> tipos en orden de slot. Si un tipo falla, el catálogo se
-     * muestra igual y esas filas quedan en gris.
-     */
     private suspend fun obtenerTiposPorId(): Map<Int, List<String>> = coroutineScope {
         val respuestas = TIPOS.map { tipo ->
             async {
@@ -158,14 +144,13 @@ object PokeRepositorio {
         return try {
             json.decodeFromString(PokemonDetalle.serializer(), fila.json)
         } catch (e: Exception) {
-            null // JSON de una versión anterior: se vuelve a descargar.
+            null
         }
     }
 
     private suspend fun guardarDetalleLocal(clave: String, detalle: PokemonDetalle) {
         val texto = json.encodeToString(PokemonDetalle.serializer(), detalle)
         dao?.guardarDetalle(PokemonDetalleEntity(nombre = clave, id = detalle.id, json = texto))
-        // También se guarda por nombre oficial, por si se abrió con el número.
         if (clave != detalle.nombre) {
             dao?.guardarDetalle(PokemonDetalleEntity(nombre = detalle.nombre, id = detalle.id, json = texto))
         }
@@ -178,8 +163,8 @@ object PokeRepositorio {
         return PokemonDetalle(
             id = dto.id,
             nombre = dto.nombre,
-            alturaMetros = dto.altura / 10.0,   // decímetros -> metros
-            pesoKg = dto.peso / 10.0,           // hectogramos -> kg
+            alturaMetros = dto.altura / 10.0,
+            pesoKg = dto.peso / 10.0,
             tipos = tipos,
             estadisticas = dto.estadisticas.map {
                 Estadistica(nombre = it.estadistica.nombre, valor = it.valorBase)
@@ -191,16 +176,11 @@ object PokeRepositorio {
                 Variante.SHINY to dto.sprites?.imagenShiny,
                 Variante.HEMBRA_SHINY to dto.sprites?.imagenHembraShiny
             ),
-            // El grito clásico suena más a 2da generación; si no hay, el actual.
             grito = dto.gritos?.clasico ?: dto.gritos?.actual,
             evoluciones = obtenerEvoluciones(dto.id)
         )
     }
 
-    /**
-     * Cadena evolutiva por etapas. Si falla, la ficha se muestra igual
-     * sin esta sección.
-     */
     private suspend fun obtenerEvoluciones(id: Int): List<List<Evolucion>> = try {
         val especie = servicio.obtenerEspecie(id)
         val url = especie.cadenaEvolutiva?.url

@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class DetalleViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
-
     private val nombre: String = checkNotNull(savedStateHandle.get<String>("nombre"))
 
     private val _estado = MutableStateFlow<EstadoUi<PokemonDetalle>>(EstadoUi.Cargando)
@@ -27,7 +26,6 @@ class DetalleViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private val _mostrarVariantes = MutableStateFlow(false)
     val mostrarVariantes: StateFlow<Boolean> = _mostrarVariantes.asStateFlow()
 
-    // Vecinos para deslizar: null cuando ya no hay anterior/siguiente.
     private val _anterior = MutableStateFlow<String?>(null)
     val anterior: StateFlow<String?> = _anterior.asStateFlow()
 

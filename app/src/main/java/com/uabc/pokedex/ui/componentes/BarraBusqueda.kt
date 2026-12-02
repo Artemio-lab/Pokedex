@@ -26,7 +26,6 @@ import com.uabc.pokedex.ui.theme.GrisPanel
 import com.uabc.pokedex.ui.theme.GrisTexto
 import com.uabc.pokedex.ui.theme.TextoOscuro
 
-/** Campo de búsqueda en forma de píldora gris, con botón para limpiar. */
 @Composable
 fun BarraBusqueda(
     texto: String,

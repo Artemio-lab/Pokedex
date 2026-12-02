@@ -15,16 +15,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class CatalogoViewModel : ViewModel() {
-
     private val _estado = MutableStateFlow<EstadoUi<List<PokemonResumen>>>(EstadoUi.Cargando)
     val estado: StateFlow<EstadoUi<List<PokemonResumen>>> = _estado.asStateFlow()
 
-    // Vive mientras el catálogo siga en la pila de navegación,
-    // por eso se conserva al volver desde el detalle.
     private val _busqueda = MutableStateFlow("")
     val busqueda: StateFlow<String> = _busqueda.asStateFlow()
 
-    // Búsqueda parcial, sin distinguir mayúsculas, sobre todo_ el catálogo cargado.
     val filtrados: StateFlow<List<PokemonResumen>> =
         combine(_estado, _busqueda) { estado, texto ->
             if (estado is EstadoUi.Exito) {

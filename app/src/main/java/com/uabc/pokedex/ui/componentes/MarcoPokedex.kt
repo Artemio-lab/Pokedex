@@ -35,10 +35,6 @@ import com.uabc.pokedex.ui.theme.LedVerde
 import com.uabc.pokedex.ui.theme.RojoOscuro
 import com.uabc.pokedex.ui.theme.RojoPokedex
 
-/**
- * Carcasa roja de la Pokédex: lente azul y LEDs arriba, pantalla blanca
- * en medio (donde va el [contenido]) y la ranura inferior.
- */
 @Composable
 fun MarcoPokedex(
     modifier: Modifier = Modifier,
@@ -84,7 +80,6 @@ private fun CabeceraPokedex() {
             .fillMaxWidth()
             .height(84.dp)
     ) {
-        // Línea decorativa con el escalón característico.
         Canvas(Modifier.fillMaxSize()) {
             val yBaja = size.height - 10.dp.toPx()
             val yAlta = size.height * 0.45f
@@ -125,7 +120,6 @@ private fun Lente() {
             .clip(CircleShape)
             .background(AzulLente)
     ) {
-        // Brillo de la lente
         Box(
             Modifier
                 .offset(x = 9.dp, y = 8.dp)

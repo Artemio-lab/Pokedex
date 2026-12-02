@@ -5,12 +5,10 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import com.uabc.pokedex.R
 
-// Fuente de res/font/poke_font.ttf
 val PokeFont = FontFamily(Font(R.font.poke_font))
 
 private val base = Typography()
 
-// Todos los estilos de Material 3 usan la fuente de la Pokédex.
 val PokeTipografia = Typography(
     displayLarge = base.displayLarge.copy(fontFamily = PokeFont),
     displayMedium = base.displayMedium.copy(fontFamily = PokeFont),

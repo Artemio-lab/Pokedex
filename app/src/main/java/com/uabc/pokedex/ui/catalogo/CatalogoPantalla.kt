@@ -18,8 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,6 +40,7 @@ import com.uabc.pokedex.domain.Generacion
 import com.uabc.pokedex.domain.PokemonResumen
 import com.uabc.pokedex.ui.EstadoUi
 import com.uabc.pokedex.ui.componentes.BarraBusqueda
+import com.uabc.pokedex.ui.componentes.BotonPixelTexto
 import com.uabc.pokedex.ui.componentes.EtiquetaTipo
 import com.uabc.pokedex.ui.componentes.MarcoPokedex
 import com.uabc.pokedex.ui.formatearNumero
@@ -96,10 +95,7 @@ fun CatalogoPantalla(
 
             is EstadoUi.Error -> Mensaje {
                 Text(e.mensaje, textAlign = TextAlign.Center, color = TextoOscuro)
-                Button(
-                    onClick = viewModel::cargarCatalogo,
-                    colors = ButtonDefaults.buttonColors(containerColor = RojoPokedex)
-                ) { Text("REINTENTAR") }
+                BotonPixelTexto("REINTENTAR", onClick = viewModel::cargarCatalogo, colorFondo = RojoPokedex)
             }
 
             is EstadoUi.Exito -> {
@@ -128,7 +124,6 @@ fun CatalogoPantalla(
     }
 }
 
-/** Barra de un Pokémon: color de su tipo principal, sprite, número, nombre y tipos. */
 @Composable
 private fun FilaPokemon(pokemon: PokemonResumen, onClick: () -> Unit) {
     val color = PaletaTipos.de(pokemon.tipos.firstOrNull())
@@ -153,7 +148,7 @@ private fun FilaPokemon(pokemon: PokemonResumen, onClick: () -> Unit) {
             AsyncImage(
                 model = pokemon.sprite,
                 contentDescription = "Sprite de ${pokemon.nombre}",
-                filterQuality = FilterQuality.None, // pixel art nítido
+                filterQuality = FilterQuality.None,
                 modifier = Modifier.size(60.dp)
             )
         }

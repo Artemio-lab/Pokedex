@@ -25,7 +25,6 @@ import com.uabc.pokedex.ui.inicio.InicioPantalla
 object Rutas {
     const val INICIO = "inicio"
     const val CATALOGO = "catalogo"
-    // dir: +1 viene del siguiente, -1 del anterior, 0 sin dirección (solo para la animación)
     const val DETALLE = "detalle/{nombre}?dir={dir}"
     const val ACERCA_DE = "acerca"
 
@@ -39,7 +38,6 @@ private typealias Transicion = AnimatedContentTransitionScope<NavBackStackEntry>
 private fun NavBackStackEntry.direccion(): Int = arguments?.getInt("dir") ?: 0
 private fun NavBackStackEntry.esDetalle(): Boolean = destination.route == Rutas.DETALLE
 
-// Por defecto: la pantalla nueva entra desde la derecha y al regresar sale hacia la derecha.
 private fun Transicion.entrar(): EnterTransition =
     slideIntoContainer(SlideDirection.Left, tween(DURACION)) + fadeIn(tween(DURACION))
 
@@ -56,8 +54,6 @@ private fun Transicion.volverSalir(): ExitTransition =
 fun AppNavigation() {
     val navController = rememberNavController()
 
-    // Abre otra ficha reemplazando la actual (deslizar o cadena evolutiva),
-    // así "regresar" siempre vuelve al catálogo.
     val abrirDetalleDesdeDetalle = { nombre: String, dir: Int ->
         navController.navigate(Rutas.detalle(nombre, dir)) {
             popUpTo(Rutas.DETALLE) { inclusive = true }
@@ -72,8 +68,6 @@ fun AppNavigation() {
         popEnterTransition = { volverEntrar() },
         popExitTransition = { volverSalir() }
     ) {
-
-        // Inicio -> Catálogo: la Pokébola ya hizo su animación, aquí solo un fundido.
         composable(
             Rutas.INICIO,
             exitTransition = { fadeOut(tween(DURACION)) }
@@ -105,7 +99,6 @@ fun AppNavigation() {
                 navArgument("nombre") { type = NavType.StringType },
                 navArgument("dir") { type = NavType.IntType; defaultValue = 0 }
             ),
-            // Entre fichas, la dirección depende de si se fue al anterior o al siguiente.
             enterTransition = {
                 when {
                     !initialState.esDetalle() -> entrar()

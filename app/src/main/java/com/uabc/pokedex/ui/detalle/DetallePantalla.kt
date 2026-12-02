@@ -1,6 +1,8 @@
 package com.uabc.pokedex.ui.detalle
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -27,14 +29,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,7 +45,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -60,26 +62,26 @@ import com.uabc.pokedex.domain.PokemonDetalle
 import com.uabc.pokedex.domain.Variante
 import com.uabc.pokedex.ui.EstadoUi
 import com.uabc.pokedex.ui.componentes.BotonRegresar
+import com.uabc.pokedex.ui.componentes.BotonPixelTexto
 import com.uabc.pokedex.ui.componentes.EtiquetaTipo
 import com.uabc.pokedex.ui.componentes.MarcoPokedex
 import com.uabc.pokedex.ui.formatearFactor
 import com.uabc.pokedex.ui.formatearNumero
 import com.uabc.pokedex.ui.theme.GrisPanel
 import com.uabc.pokedex.ui.theme.GrisTexto
+import com.uabc.pokedex.ui.theme.NegroPokeball
 import com.uabc.pokedex.ui.theme.PaletaTipos
 import com.uabc.pokedex.ui.theme.RojoPokedex
 import com.uabc.pokedex.ui.theme.TextoOscuro
 import com.uabc.pokedex.ui.traducirStat
 import kotlinx.coroutines.launch
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.sin
 import kotlin.math.sign
 
 private const val STAT_MAXIMA = 255f
 
-/**
- * @param onAbrir abre otra ficha. direccion: +1 = siguiente, -1 = anterior,
- * 0 = sin dirección (decide la animación de la transición).
- */
 @Composable
 fun DetallePantalla(
     viewModel: DetalleViewModel,
@@ -100,10 +102,7 @@ fun DetallePantalla(
 
             is EstadoUi.Error -> Centro {
                 Text(e.mensaje, textAlign = TextAlign.Center, color = TextoOscuro)
-                Button(
-                    onClick = viewModel::cargarDetalle,
-                    colors = ButtonDefaults.buttonColors(containerColor = RojoPokedex)
-                ) { Text("REINTENTAR") }
+                BotonPixelTexto("REINTENTAR", onClick = viewModel::cargarDetalle, colorFondo = RojoPokedex)
             }
 
             is EstadoUi.Exito -> Ficha(
@@ -137,7 +136,6 @@ private fun ColumnScope.Ficha(
     val colorPrincipal = PaletaTipos.de(pokemon.tipos.firstOrNull())
     val alcance = rememberCoroutineScope()
 
-    // ---- Deslizar: la ficha sigue al dedo y, pasado el umbral, cambia de Pokémon ----
     val desplazamiento = remember { Animatable(0f) }
     val umbral = with(LocalDensity.current) { 96.dp.toPx() }
     val gestoDeslizar = Modifier.pointerInput(anterior, siguiente) {
@@ -153,14 +151,23 @@ private fun ColumnScope.Ficha(
             onDragCancel = { alcance.launch { desplazamiento.animateTo(0f, tween(200)) } }
         ) { cambio, arrastre ->
             cambio.consume()
-            // Al no haber vecino en esa dirección, la ficha se resiste.
             val hayVecino = if (arrastre < 0) siguiente != null else anterior != null
             val factor = if (hayVecino) 1f else 0.25f
             alcance.launch { desplazamiento.snapTo(desplazamiento.value + arrastre * factor) }
         }
     }
 
-    // ---- Rebote del sprite al tocarlo (con el grito) ----
+    val caida = remember(pokemon.id) { Animatable(0f) }
+    val sacudida = remember(pokemon.id) { Animatable(0f) }
+    val apertura = remember(pokemon.id) { Animatable(0f) }
+    val aparicion = remember(pokemon.id) { Animatable(0f) }
+    LaunchedEffect(pokemon.id) {
+        caida.animateTo(1f, tween(320, easing = FastOutSlowInEasing))
+        sacudida.animateTo(1f, tween(650, easing = LinearEasing))
+        launch { apertura.animateTo(1f, tween(380, easing = FastOutSlowInEasing)) }
+        aparicion.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow))
+    }
+
     val escalaSprite = remember { Animatable(1f) }
     val tocarSprite = {
         onGrito()
@@ -174,7 +181,6 @@ private fun ColumnScope.Ficha(
         Unit
     }
 
-    // Toda la ficha se desplaza; el botón de regresar queda fijo abajo.
     Column(
         Modifier
             .weight(1f)
@@ -187,7 +193,6 @@ private fun ColumnScope.Ficha(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // ---- Encabezado: NOMBRE  NUMERO  [TIPO] ----
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 pokemon.nombre.uppercase(),
@@ -213,7 +218,6 @@ private fun ColumnScope.Ficha(
 
         Vecinos(anterior, siguiente, onAbrir)
 
-        // ---- Imagen sobre fondo de Pokébola (tocar = grito) ----
         Box(
             Modifier
                 .align(Alignment.CenterHorizontally)
@@ -221,6 +225,16 @@ private fun ColumnScope.Ficha(
             contentAlignment = Alignment.Center
         ) {
             FondoPokeball(colorPrincipal.fondo, Modifier.fillMaxSize())
+            Canvas(Modifier.fillMaxSize()) {
+                val brillo = sin(PI.toFloat() * apertura.value)
+                if (brillo > 0f) {
+                    drawCircle(
+                        color = Color.White,
+                        radius = size.minDimension * (0.15f + 0.3f * apertura.value),
+                        alpha = brillo * 0.9f
+                    )
+                }
+            }
             val url = pokemon.imagenes[variante]
             val tocable = if (pokemon.grito != null) {
                 Modifier.clickable(
@@ -239,13 +253,31 @@ private fun ColumnScope.Ficha(
                     modifier = Modifier
                         .size(180.dp)
                         .graphicsLayer {
-                            scaleX = escalaSprite.value
-                            scaleY = escalaSprite.value
+                            val escala = escalaSprite.value * aparicion.value
+                            scaleX = escala
+                            scaleY = escala
+                            alpha = aparicion.value.coerceIn(0f, 1f)
                         }
                         .then(tocable)
                 )
             } else {
                 Text("SIN IMAGEN", color = GrisTexto)
+            }
+            if (apertura.value < 1f) {
+                val distanciaCaida = with(LocalDensity.current) { 90.dp.toPx() }
+                PokebolaMini(
+                    apertura = apertura.value,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .graphicsLayer {
+                            translationY = -(1f - caida.value) * distanciaCaida
+                            val t = sacudida.value
+                            rotationZ = if (t in 0.001f..0.999f) {
+                                sin(t * 3f * 2f * PI.toFloat()) * 22f * (1f - t)
+                            } else 0f
+                            transformOrigin = TransformOrigin(0.5f, 1f)
+                        }
+                )
             }
         }
         if (pokemon.grito != null) {
@@ -258,7 +290,6 @@ private fun ColumnScope.Ficha(
             )
         }
 
-        // ---- Variantes ----
         Column(
             Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -269,15 +300,17 @@ private fun ColumnScope.Ficha(
                 style = MaterialTheme.typography.labelLarge,
                 color = GrisTexto
             )
-            OutlinedButton(onClick = onAlternarVariantes) {
-                Text(if (mostrarVariantes) "OCULTAR VARIANTES" else "VER VARIANTES", color = TextoOscuro)
-            }
+            BotonPixelTexto(
+                if (mostrarVariantes) "OCULTAR VARIANTES" else "VER VARIANTES",
+                onClick = onAlternarVariantes,
+                colorFondo = Color.White,
+                colorTexto = TextoOscuro
+            )
             if (mostrarVariantes) {
                 SelectorVariantes(pokemon, variante, onVariante)
             }
         }
 
-        // ---- Panel gris de información ----
         Column(
             Modifier
                 .fillMaxWidth()
@@ -311,13 +344,12 @@ private fun SelectorVariantes(
             .filter { it == Variante.PREDETERMINADA || !pokemon.imagenes[it].isNullOrBlank() }
             .forEach { v ->
                 val elegida = v == actual
-                Button(
+                BotonPixelTexto(
+                    v.etiqueta.uppercase(),
                     onClick = { onVariante(v) },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (elegida) RojoPokedex else Color.White,
-                        contentColor = if (elegida) Color.White else TextoOscuro
-                    )
-                ) { Text(v.etiqueta.uppercase()) }
+                    colorFondo = if (elegida) RojoPokedex else Color.White,
+                    colorTexto = if (elegida) Color.White else TextoOscuro
+                )
             }
     }
 }
@@ -395,7 +427,6 @@ private fun Estadisticas(pokemon: PokemonDetalle, colorBarra: Color) {
     }
 }
 
-/** Fila "‹ anterior · siguiente ›" que también se puede tocar. */
 @Composable
 private fun Vecinos(anterior: String?, siguiente: String?, onAbrir: (String, Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -439,10 +470,6 @@ private fun EnlaceVecino(
     )
 }
 
-/**
- * Cadena evolutiva: etapas en fila con flechas. Si alguna etapa se ramifica
- * (p. ej. Eevee), las etapas se apilan y cada una se acomoda en varias filas.
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CadenaEvolutiva(pokemon: PokemonDetalle, onAbrir: (String, Int) -> Unit) {
@@ -491,7 +518,6 @@ private fun CadenaEvolutiva(pokemon: PokemonDetalle, onAbrir: (String, Int) -> U
 
 @Composable
 private fun Flecha(simbolo: String) {
-    // La fuente de la Pokédex no tiene flechas.
     Text(simbolo, fontFamily = FontFamily.Default, color = GrisTexto, modifier = Modifier.padding(2.dp))
 }
 
@@ -526,8 +552,6 @@ private fun TarjetaEvolucion(evo: Evolucion, actual: Boolean, onClick: () -> Uni
     }
 }
 
-// ---------- Piezas reutilizables de la ficha ----------
-
 @Composable
 private fun Seccion(titulo: String, contenido: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -549,7 +573,6 @@ private fun FilaDato(etiqueta: String, valor: String) {
     }
 }
 
-/** Título y lista de etiquetas de tipo con su multiplicador opcional. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GrupoTipos(titulo: String, tipos: List<Pair<String, String?>>) {
@@ -580,7 +603,36 @@ private fun GrupoTipos(titulo: String, tipos: List<Pair<String, String?>>) {
     }
 }
 
-/** Pokébola dibujada detrás del sprite: aro gris, mitad superior del color del tipo. */
+@Composable
+private fun PokebolaMini(apertura: Float, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val r = size.minDimension / 2
+        val c = center
+        val grosor = r * 0.14f
+        val separacion = apertura * r * 1.3f
+        val opacidad = (1f - apertura).coerceIn(0f, 1f)
+        val esquina = Offset(c.x - r, c.y - r)
+        val diametro = Size(r * 2, r * 2)
+
+        translate(top = separacion) {
+            drawArc(Color.White, 0f, 180f, true, esquina, diametro, alpha = opacidad)
+            drawArc(NegroPokeball, 0f, 180f, false, esquina, diametro, alpha = opacidad, style = Stroke(grosor))
+        }
+        translate(top = -separacion) {
+            drawArc(RojoPokedex, 180f, 180f, true, esquina, diametro, alpha = opacidad)
+            drawArc(NegroPokeball, 180f, 180f, false, esquina, diametro, alpha = opacidad, style = Stroke(grosor))
+            drawRect(
+                NegroPokeball,
+                topLeft = Offset(c.x - r, c.y - grosor / 2),
+                size = Size(r * 2, grosor),
+                alpha = opacidad
+            )
+            drawCircle(NegroPokeball, radius = r * 0.32f, center = c, alpha = opacidad)
+            drawCircle(Color.White, radius = r * 0.2f, center = c, alpha = opacidad)
+        }
+    }
+}
+
 @Composable
 private fun FondoPokeball(colorSuperior: Color, modifier: Modifier = Modifier) {
     Canvas(modifier) {

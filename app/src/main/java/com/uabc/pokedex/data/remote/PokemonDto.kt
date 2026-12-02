@@ -15,13 +15,12 @@ data class PokemonResumenDto(
     @SerialName("url") val url: String
 )
 
-// ---- Detalle: GET pokemon/{nombre}/ ----
 @Serializable
 data class PokemonDetalleDto(
     @SerialName("id") val id: Int,
     @SerialName("name") val nombre: String,
-    @SerialName("height") val altura: Int,   // decímetros
-    @SerialName("weight") val peso: Int,     // hectogramos
+    @SerialName("height") val altura: Int,
+    @SerialName("weight") val peso: Int,
     @SerialName("types") val tipos: List<TipoSlotDto>,
     @SerialName("stats") val estadisticas: List<EstadisticaDto>,
     val sprites: PokemonSpritesDto? = null,
@@ -63,7 +62,6 @@ data class PokemonSpritesDto(
 @Serializable
 data class TipoDetalleDto(
     @SerialName("damage_relations") val relaciones: RelacionesDanoDto,
-    // Pokémon que tienen este tipo (sirve para colorear el catálogo sin pedir cada ficha).
     @SerialName("pokemon") val pokemon: List<TipoPokemonDto> = emptyList()
 )
 
@@ -83,7 +81,6 @@ data class RelacionesDanoDto(
     @SerialName("no_damage_to") val sinDanoA: List<RecursoDto> = emptyList()
 )
 
-// ---- Especie: GET pokemon-species/{id}/ (solo nos interesa la cadena evolutiva) ----
 @Serializable
 data class EspecieDto(
     @SerialName("evolution_chain") val cadenaEvolutiva: EnlaceDto? = null
@@ -94,7 +91,6 @@ data class EnlaceDto(
     @SerialName("url") val url: String
 )
 
-// ---- Cadena evolutiva: GET evolution-chain/{id}/ ----
 @Serializable
 data class CadenaEvolutivaDto(
     @SerialName("chain") val raiz: EslabonDto

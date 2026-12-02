@@ -3,9 +3,7 @@ package com.uabc.pokedex.data.audio
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 
-/** Reproduce el grito (.ogg) de un Pokémon desde su URL. */
 class ReproductorGrito {
-
     private var reproductor: MediaPlayer? = null
 
     fun reproducir(url: String) {
@@ -25,7 +23,6 @@ class ReproductorGrito {
             nuevo.setOnErrorListener { mp, _, _ -> terminar(mp); true }
             nuevo.prepareAsync()
         } catch (e: Exception) {
-            // Sin conexión o URL inválida: simplemente no suena.
             terminar(nuevo)
         }
     }

@@ -11,7 +11,6 @@ import androidx.room.RoomDatabase
     exportSchema = false
 )
 abstract class PokeBaseDatos : RoomDatabase() {
-
     abstract fun dao(): PokeDao
 
     companion object {
@@ -25,7 +24,6 @@ abstract class PokeBaseDatos : RoomDatabase() {
                     PokeBaseDatos::class.java,
                     "pokedex.db"
                 )
-                    // Es solo caché: si cambia el esquema se borra y se vuelve a descargar.
                     .fallbackToDestructiveMigration()
                     .build()
                     .also { instancia = it }

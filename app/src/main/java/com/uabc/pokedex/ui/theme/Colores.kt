@@ -3,7 +3,6 @@ package com.uabc.pokedex.ui.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
-// ---- Colores generales de la Pokédex ----
 val RojoPokedex = Color(0xFFEE1C25)
 val RojoOscuro = Color(0xFFA30F2D)
 val AzulLente = Color(0xFF0A84FF)
@@ -17,11 +16,9 @@ val VerdeBoton = Color(0xFF16A34A)
 val TextoOscuro = Color(0xFF1F2937)
 val TextoClaro = Color(0xFFFFFFFF)
 
-// ---- Paleta por tipo: color de fondo y color de texto recomendado ----
 data class ColorTipo(val fondo: Color, val texto: Color)
 
 object PaletaTipos {
-
     private val paleta = mapOf(
         "normal" to ColorTipo(Color(0xFFA8A77A), TextoOscuro),
         "fire" to ColorTipo(Color(0xFFEE8130), TextoClaro),
@@ -43,7 +40,6 @@ object PaletaTipos {
         "fairy" to ColorTipo(Color(0xFFD685AD), TextoClaro)
     )
 
-    // Color neutro mientras no se conoce el tipo.
     val desconocido = ColorTipo(GrisPanel, TextoOscuro)
 
     fun de(tipo: String?): ColorTipo = paleta[tipo] ?: desconocido

@@ -16,7 +16,6 @@ import com.uabc.pokedex.ui.theme.PokedexTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Conecta la caché sin conexión (Room) antes de crear los ViewModels.
         PokeRepositorio.inicializar(applicationContext)
         setContent {
             PokedexTheme {

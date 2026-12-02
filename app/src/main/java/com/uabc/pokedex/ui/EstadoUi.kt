@@ -11,7 +11,6 @@ sealed interface EstadoUi<out T> {
     data class Error(val mensaje: String) : EstadoUi<Nothing>
 }
 
-//Ejecuta una petición y convierte el resultado (o la falla) en un EstadoUi.
 suspend fun <T> consultar(bloque: suspend () -> T): EstadoUi<T> =
     try {
         EstadoUi.Exito(bloque())

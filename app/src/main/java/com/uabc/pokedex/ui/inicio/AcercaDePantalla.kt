@@ -20,7 +20,6 @@ import com.uabc.pokedex.ui.formatearNumero
 import com.uabc.pokedex.ui.theme.GrisTexto
 import com.uabc.pokedex.ui.theme.TextoOscuro
 
-// TODO: edita estos datos con los de tu equipo
 private const val CREADORES = "Artemio Hernandez Villalobos\nDavid de Jesus Garcia Rodriguez"
 private const val GRUPO = "nose q grupo somos 2026-2"
 private const val VERSION = "1.0"

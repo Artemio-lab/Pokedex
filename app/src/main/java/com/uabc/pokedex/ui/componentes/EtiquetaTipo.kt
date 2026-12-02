@@ -24,10 +24,6 @@ import com.uabc.pokedex.ui.theme.TextoClaro
 import com.uabc.pokedex.ui.theme.aclarar
 import com.uabc.pokedex.ui.theme.oscurecer
 
-/**
- * Etiqueta de tipo al estilo de los juegos: placa con borde claro,
- * sombra inferior más oscura y texto con sombra dura.
- */
 @Composable
 fun EtiquetaTipo(
     tipo: String,
@@ -39,7 +35,6 @@ fun EtiquetaTipo(
     else color.fondo.aclarar(0.6f)
     val tamano = if (compacta) 12.sp else 15.sp
 
-    // Capa exterior (más oscura) = relieve inferior/derecho.
     Box(
         modifier
             .clip(RoundedCornerShape(7.dp))

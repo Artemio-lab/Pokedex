@@ -7,7 +7,6 @@ import retrofit2.http.Query
 import retrofit2.http.Url
 
 interface PokeApiService {
-
     @GET("pokemon/")
     suspend fun listarPokemon(
         @Query("limit") limite: Int = Generacion.TOTAL,
@@ -29,7 +28,6 @@ interface PokeApiService {
         @Path("id") id: Int
     ): EspecieDto
 
-    // La especie entrega la URL completa de su cadena evolutiva.
     @GET
     suspend fun obtenerCadenaEvolutiva(
         @Url url: String

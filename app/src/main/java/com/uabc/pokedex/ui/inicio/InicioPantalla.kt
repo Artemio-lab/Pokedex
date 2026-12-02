@@ -51,18 +51,12 @@ private val MEDIA_FRANJA = 20.dp
 private val TAMANO_BOTON = 88.dp
 private const val DURACION_APERTURA = 650
 
-/**
- * Pantalla de inicio con forma de Pokébola. Al tocar el botón central la
- * Pokébola se abre (las mitades se separan) y se entra al catálogo.
- */
 @Composable
 fun InicioPantalla(onExplorar: () -> Unit) {
-    // 0 = cerrada, 1 = abierta. Se reinicia al volver a esta pantalla.
     val apertura = remember { Animatable(0f) }
     var abriendo by remember { mutableStateOf(false) }
     val alcance = rememberCoroutineScope()
 
-    // Pulso suave del botón para invitar a tocarlo.
     val pulso by rememberInfiniteTransition(label = "pulso").animateFloat(
         initialValue = 1f,
         targetValue = 1.08f,
@@ -80,15 +74,12 @@ fun InicioPantalla(onExplorar: () -> Unit) {
         }
     }
 
-    // Detrás de la Pokébola está el rojo del marco del catálogo,
-    // así la transición al catálogo se ve continua.
     Box(
         Modifier
             .fillMaxSize()
             .background(RojoPokedex)
     ) {
         Column(Modifier.fillMaxSize()) {
-            // ---- Mitad superior (roja) ----
             Column(
                 Modifier
                     .weight(1f)
@@ -120,7 +111,6 @@ fun InicioPantalla(onExplorar: () -> Unit) {
                 Spacer(Modifier.height(MEDIA_FRANJA))
             }
 
-            // ---- Mitad inferior (blanca) ----
             Column(
                 Modifier
                     .weight(1f)
@@ -162,7 +152,6 @@ fun InicioPantalla(onExplorar: () -> Unit) {
             }
         }
 
-        // ---- Botón central: crece y se desvanece al abrirse ----
         Box(
             Modifier
                 .align(Alignment.Center)

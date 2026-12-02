@@ -7,7 +7,6 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 
 object PokeCliente {
-
     private val motorHttp = OkHttpClient.Builder().build()
 
     private val json = Json {
