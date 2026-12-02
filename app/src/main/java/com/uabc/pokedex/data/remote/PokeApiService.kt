@@ -4,6 +4,7 @@ import com.uabc.pokedex.domain.Generacion
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Url
 
 interface PokeApiService {
 
@@ -22,4 +23,15 @@ interface PokeApiService {
     suspend fun obtenerTipo(
         @Path("nombre") nombre: String
     ): TipoDetalleDto
+
+    @GET("pokemon-species/{id}/")
+    suspend fun obtenerEspecie(
+        @Path("id") id: Int
+    ): EspecieDto
+
+    // La especie entrega la URL completa de su cadena evolutiva.
+    @GET
+    suspend fun obtenerCadenaEvolutiva(
+        @Url url: String
+    ): CadenaEvolutivaDto
 }

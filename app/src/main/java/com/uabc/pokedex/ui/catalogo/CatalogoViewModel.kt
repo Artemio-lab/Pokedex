@@ -50,4 +50,8 @@ class CatalogoViewModel : ViewModel() {
     fun cambiarBusqueda(texto: String) {
         _busqueda.value = texto
     }
+
+    fun limpiarBusqueda() {
+        _busqueda.value = ""
+    }
 }

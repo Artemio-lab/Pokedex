@@ -1,5 +1,7 @@
 package com.uabc.pokedex.domain
 
+import kotlinx.serialization.Serializable
+
 //Rango del catálogo: segunda generación.
 object Generacion {
     const val NOMBRE = "Segunda generación (Johto)"
@@ -12,19 +14,25 @@ object Generacion {
 
 data class PokemonResumen(
     val id: Int,
-    val nombre: String
+    val nombre: String,
+    val tipos: List<String> = emptyList(),
+    val sprite: String = ""
 )
 
+// Los modelos del detalle son @Serializable para guardarlos como JSON en Room.
+@Serializable
 data class Estadistica(
     val nombre: String,
     val valor: Int
 )
 
+@Serializable
 data class Multiplicador(
     val tipo: String,
     val factor: Double
 )
 
+@Serializable
 data class Efectividad(
     val debilidades: List<Multiplicador>,
     val resistencias: List<Multiplicador>,
@@ -32,6 +40,7 @@ data class Efectividad(
     val fortalezas: List<String>
 )
 
+@Serializable
 enum class Variante(val etiqueta: String) {
     PREDETERMINADA("Predeterminada"),
     HEMBRA("Hembra"),
@@ -39,6 +48,15 @@ enum class Variante(val etiqueta: String) {
     HEMBRA_SHINY("Hembra shiny")
 }
 
+/** Un Pokémon dentro de la cadena evolutiva. */
+@Serializable
+data class Evolucion(
+    val id: Int,
+    val nombre: String,
+    val sprite: String
+)
+
+@Serializable
 data class PokemonDetalle(
     val id: Int,
     val nombre: String,
@@ -47,5 +65,9 @@ data class PokemonDetalle(
     val tipos: List<String>,
     val estadisticas: List<Estadistica>,
     val efectividad: Efectividad,
-    val imagenes: Map<Variante, String?>
+    val imagenes: Map<Variante, String?>,
+    /** URL del grito (.ogg); null si la API no lo trae. */
+    val grito: String? = null,
+    /** Etapas de la cadena: cada lista interna es una etapa (puede ramificarse, p. ej. Eevee). */
+    val evoluciones: List<List<Evolucion>> = emptyList()
 )

@@ -24,7 +24,14 @@ data class PokemonDetalleDto(
     @SerialName("weight") val peso: Int,     // hectogramos
     @SerialName("types") val tipos: List<TipoSlotDto>,
     @SerialName("stats") val estadisticas: List<EstadisticaDto>,
-    val sprites: PokemonSpritesDto? = null
+    val sprites: PokemonSpritesDto? = null,
+    @SerialName("cries") val gritos: GritosDto? = null
+)
+
+@Serializable
+data class GritosDto(
+    @SerialName("latest") val actual: String? = null,
+    @SerialName("legacy") val clasico: String? = null
 )
 
 @Serializable
@@ -55,7 +62,15 @@ data class PokemonSpritesDto(
 
 @Serializable
 data class TipoDetalleDto(
-    @SerialName("damage_relations") val relaciones: RelacionesDanoDto
+    @SerialName("damage_relations") val relaciones: RelacionesDanoDto,
+    // Pokémon que tienen este tipo (sirve para colorear el catálogo sin pedir cada ficha).
+    @SerialName("pokemon") val pokemon: List<TipoPokemonDto> = emptyList()
+)
+
+@Serializable
+data class TipoPokemonDto(
+    @SerialName("slot") val slot: Int,
+    @SerialName("pokemon") val pokemon: RecursoDto
 )
 
 @Serializable
@@ -66,4 +81,27 @@ data class RelacionesDanoDto(
     @SerialName("double_damage_to") val dobleDanoA: List<RecursoDto> = emptyList(),
     @SerialName("half_damage_to") val medioDanoA: List<RecursoDto> = emptyList(),
     @SerialName("no_damage_to") val sinDanoA: List<RecursoDto> = emptyList()
+)
+
+// ---- Especie: GET pokemon-species/{id}/ (solo nos interesa la cadena evolutiva) ----
+@Serializable
+data class EspecieDto(
+    @SerialName("evolution_chain") val cadenaEvolutiva: EnlaceDto? = null
+)
+
+@Serializable
+data class EnlaceDto(
+    @SerialName("url") val url: String
+)
+
+// ---- Cadena evolutiva: GET evolution-chain/{id}/ ----
+@Serializable
+data class CadenaEvolutivaDto(
+    @SerialName("chain") val raiz: EslabonDto
+)
+
+@Serializable
+data class EslabonDto(
+    @SerialName("species") val especie: RecursoDto,
+    @SerialName("evolves_to") val evolucionaA: List<EslabonDto> = emptyList()
 )

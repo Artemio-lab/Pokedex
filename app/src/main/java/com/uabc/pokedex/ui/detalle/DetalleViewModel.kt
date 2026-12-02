@@ -3,6 +3,7 @@ package com.uabc.pokedex.ui.detalle
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.uabc.pokedex.data.audio.ReproductorGrito
 import com.uabc.pokedex.data.repository.PokeRepositorio
 import com.uabc.pokedex.domain.PokemonDetalle
 import com.uabc.pokedex.domain.Variante
@@ -26,6 +27,15 @@ class DetalleViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private val _mostrarVariantes = MutableStateFlow(false)
     val mostrarVariantes: StateFlow<Boolean> = _mostrarVariantes.asStateFlow()
 
+    // Vecinos para deslizar: null cuando ya no hay anterior/siguiente.
+    private val _anterior = MutableStateFlow<String?>(null)
+    val anterior: StateFlow<String?> = _anterior.asStateFlow()
+
+    private val _siguiente = MutableStateFlow<String?>(null)
+    val siguiente: StateFlow<String?> = _siguiente.asStateFlow()
+
+    private val reproductor = ReproductorGrito()
+
     init {
         cargarDetalle()
     }
@@ -33,7 +43,13 @@ class DetalleViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     fun cargarDetalle() {
         viewModelScope.launch {
             _estado.value = EstadoUi.Cargando
-            _estado.value = consultar { PokeRepositorio.obtenerDetalle(nombre) }
+            val resultado = consultar { PokeRepositorio.obtenerDetalle(nombre) }
+            _estado.value = resultado
+            if (resultado is EstadoUi.Exito) {
+                val id = resultado.datos.id
+                _anterior.value = PokeRepositorio.nombreVecino(id, -1)
+                _siguiente.value = PokeRepositorio.nombreVecino(id, +1)
+            }
         }
     }
 
@@ -43,5 +59,14 @@ class DetalleViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
     fun seleccionarVariante(variante: Variante) {
         _variante.value = variante
+    }
+
+    fun reproducirGrito() {
+        val url = (_estado.value as? EstadoUi.Exito)?.datos?.grito ?: return
+        reproductor.reproducir(url)
+    }
+
+    override fun onCleared() {
+        reproductor.liberar()
     }
 }
